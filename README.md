@@ -1,233 +1,307 @@
-# Patient Health Records -- Data Cleaning & Exploratory Data Analysis
+# Patient Health Records \| Data Cleaning & Exploratory Data Analysis
 
-A practical Python data-cleaning project that demonstrates how to
-inspect, clean, transform, and visualize a synthetic patient health
-records dataset using **Pandas, NumPy, Matplotlib, and Seaborn**.
+![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-Data%20Analysis-150458?logo=pandas&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-Numerical%20Computing-013243?logo=numpy&logoColor=white)
+![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-F37626?logo=jupyter&logoColor=white)
+![Project](https://img.shields.io/badge/Project-Portfolio%20%7C%20Learning-informational)
 
-## Project Overview
+A reproducible Python data-cleaning and exploratory analysis project
+using a synthetic patient health records dataset. The notebook
+demonstrates data profiling, missing-value imputation, IQR-based outlier
+analysis, BMI feature engineering, and visual exploration.
 
-This project works with patient-level health indicators and a binary
-disease-risk target. The notebook follows a reproducible
-data-preparation workflow: initial profiling, missing-value treatment,
-IQR-based outlier detection and capping, BMI category creation, and
-exploratory visualizations.
+> **Data notice:** This project uses synthetic educational data. It
+> contains no real patient records and is not intended for diagnosis,
+> clinical use, or medical decision-making.
 
-The dataset is synthetic and intended for educational and portfolio
-demonstration purposes only. It is not real patient information and must
-not be used for clinical decisions.
+------------------------------------------------------------------------
 
-## Objectives
+## 1. Business / Project Context
 
--   Inspect dataset dimensions, columns, data types, and summary
-    statistics.
--   Identify duplicate records and missing values.
--   Impute missing numerical values using the mean.
--   Impute missing categorical values using the mode.
--   Detect potential outliers using the Interquartile Range (IQR)
-    method.
--   Visualize numerical distributions with boxplots.
--   Cap detected extreme values using lower and upper IQR bounds.
--   Engineer a BMI category feature.
--   Explore the distribution of the disease-risk target.
--   Examine numerical relationships using a correlation heatmap.
+Real-world analytics workflows begin with data quality. Missing
+observations, extreme values, inconsistent distributions, and raw
+numeric fields can make analysis harder to interpret.
 
-## Dataset Description
+This project applies a beginner-friendly, documented cleaning workflow
+to patient health indicators and prepares additional information for
+exploratory analysis.
 
-The notebook reads `patient_health_records_dataset.csv`.
+## 2. Project Objectives
 
-  Column             Description
-  ------------------ --------------------------------------------
-  `patient_id`       Unique patient identifier
-  `age`              Patient age in years
-  `gender`           Patient gender
-  `region`           Region of residence
-  `bmi`              Body Mass Index
-  `blood_pressure`   Systolic blood pressure
-  `cholesterol`      Cholesterol level
-  `glucose`          Fasting glucose level
-  `disease_risk`     Binary target: 0 = Low Risk, 1 = High Risk
+-   Understand the structure and quality of a tabular dataset.
+-   Inspect dimensions, column names, data types, duplicates, and
+    descriptive statistics.
+-   Identify missing values by column.
+-   Impute numerical values with the mean and categorical values with
+    the mode.
+-   Detect potential outliers using the Interquartile Range (IQR).
+-   Review distributions with boxplots.
+-   Apply IQR-bound capping to selected numerical features.
+-   Create a categorical BMI feature.
+-   Explore disease-risk distribution and numeric correlations.
 
-The notebook creates an additional feature, `bmi_category`, from `bmi`.
+## 3. Dataset Overview
 
-## Tools & Technologies
+**Dataset file:** `patient_health_records_dataset.csv`\
+**Notebook:** `data_ cleanser.ipynb`\
+**Dataset size:** 100 records × 9 original columns.
 
--   **Python** -- core programming language
--   **Pandas** -- data loading, inspection, cleaning, and transformation
--   **NumPy** -- numerical operations
--   **Matplotlib** -- plotting
--   **Seaborn** -- statistical visualizations
--   **Jupyter Notebook** -- interactive development environment
+  Column             Data type          Description
+  ------------------ ------------------ -----------------------------------
+  `patient_id`       Categorical / ID   Patient record identifier
+  `age`              Numeric            Age in years
+  `gender`           Categorical        Gender category
+  `region`           Categorical        Region category
+  `bmi`              Numeric            Body Mass Index
+  `blood_pressure`   Numeric            Blood pressure measurement
+  `cholesterol`      Numeric            Cholesterol measurement
+  `glucose`          Numeric            Glucose measurement
+  `disease_risk`     Binary             Dataset target indicator (0 or 1)
 
-## Project Workflow
+The notebook adds `bmi_category` as an engineered feature.
 
-### 1. Load the Dataset
+## 4. Technology Stack
 
-Load the CSV file into a Pandas DataFrame.
+  Tool / Library     Purpose
+  ------------------ ----------------------------------------------------
+  Python             Programming language
+  Pandas             Data loading, inspection, cleaning, transformation
+  NumPy              Numerical operations
+  Matplotlib         Plotting
+  Seaborn            Statistical visualization
+  Jupyter Notebook   Interactive workflow
 
-### 2. Initial Data Profiling
+## 5. Workflow
 
-Inspect sample records, dataset shape, column names, data types,
-duplicate count, DataFrame information, and descriptive statistics.
+``` text
+Load Dataset
+     ↓
+Initial Data Profiling
+     ↓
+Missing-Value Analysis
+     ↓
+Simple Imputation
+     ↓
+IQR Outlier Detection
+     ↓
+Outlier Visualization & Capping
+     ↓
+BMI Category Feature Engineering
+     ↓
+Exploratory Data Visualization
+```
 
-### 3. Missing-Value Analysis
+### 5.1 Data Profiling
 
-Use `isnull().sum()` to inspect missing values by column.
+The notebook uses common Pandas methods to inspect the data:
 
-### 4. Simple Imputation
+``` python
+df.head()
+df.tail()
+df.shape
+df.columns
+df.dtypes
+df.duplicated().sum()
+df.info()
+df.describe()
+```
 
--   Numerical columns (`age`, `bmi`, `cholesterol`, `glucose`): fill
-    missing values with the column mean.
--   Categorical columns (`gender`, `region`): fill missing values with
-    the most frequent category (mode).
+### 5.2 Missing-Value Analysis
 
-### 5. Outlier Detection Using IQR
+``` python
+df.isnull().sum()
+```
 
-For each selected numerical column, calculate: - `Q1`: 25th percentile -
-`Q3`: 75th percentile - `IQR`: `Q3 - Q1` - Lower bound:
-`Q1 - 1.5 × IQR` - Upper bound: `Q3 + 1.5 × IQR`
+The original dataset contains missing observations in `age`, `gender`,
+`region`, `bmi`, `cholesterol`, and `glucose`.
 
-Values outside these bounds are flagged as potential outliers.
+### 5.3 Simple Imputation
 
-### 6. Outlier Visualization
+Numerical columns are filled with their mean:
 
-Use Seaborn boxplots to inspect the selected numerical columns.
+``` python
+df['age'] = df['age'].fillna(df['age'].mean())
+df['bmi'] = df['bmi'].fillna(df['bmi'].mean())
+df['cholesterol'] = df['cholesterol'].fillna(df['cholesterol'].mean())
+df['glucose'] = df['glucose'].fillna(df['glucose'].mean())
+```
 
-### 7. Outlier Handling
+Categorical columns are filled with their mode:
 
-Apply `clip()` to cap values below the lower IQR bound or above the
-upper IQR bound.
+``` python
+df['gender'] = df['gender'].fillna(df['gender'].mode()[0])
+df['region'] = df['region'].fillna(df['region'].mode()[0])
+```
 
-### 8. BMI Category -- Feature Engineering
+Verify the result:
 
-Create `bmi_category` using `pandas.cut()` with the notebook's
-configured categories: - Underweight - Normal - Overweight - Obese
+``` python
+df.isnull().sum()
+```
 
-### 9. Exploratory Data Visualization
+### 5.4 Outlier Detection -- IQR Method
 
--   Countplot of `disease_risk`
--   Correlation heatmap for numerical columns
+For each selected numeric feature:
 
-## Repository Structure
+-   `Q1` = 25th percentile
+-   `Q3` = 75th percentile
+-   `IQR` = `Q3 - Q1`
+-   Lower bound = `Q1 - 1.5 × IQR`
+-   Upper bound = `Q3 + 1.5 × IQR`
+
+``` python
+cols = ['age', 'bmi', 'blood_pressure', 'cholesterol', 'glucose']
+
+for col in cols:
+    Q1 = df[col].quantile(0.25)
+    Q3 = df[col].quantile(0.75)
+    IQR = Q3 - Q1
+
+    lower = Q1 - 1.5 * IQR
+    upper = Q3 + 1.5 * IQR
+
+    outliers = df[(df[col] < lower) | (df[col] > upper)]
+    print(col, "Outliers:", len(outliers))
+```
+
+### 5.5 Outlier Visualization and Treatment
+
+Boxplots are used to visually inspect potential extreme values. The
+notebook then applies IQR-bound capping to the selected numerical
+columns.
+
+Example:
+
+``` python
+df[col] = df[col].clip(lower, upper)
+```
+
+An IQR outlier is a statistical flag, not automatically an error.
+Extreme healthcare-related measurements should be investigated before
+being capped or removed.
+
+### 5.6 BMI Category -- Feature Engineering
+
+The notebook derives a category from BMI using `pandas.cut()`:
+
+  BMI range          Category
+  ------------------ -------------
+  Below 18.5         Underweight
+  18.5 to below 25   Normal
+  25 to below 30     Overweight
+  30 and above       Obese
+
+``` python
+df['bmi_category'] = pd.cut(
+    df['bmi'],
+    bins=[0, 18.5, 25, 30, np.inf],
+    labels=['Underweight', 'Normal', 'Overweight', 'Obese'],
+    right=False
+)
+```
+
+### 5.7 Exploratory Visualization
+
+The notebook includes visual analysis such as:
+
+-   Boxplots for numerical feature distributions.
+-   A count plot for `disease_risk`.
+-   A correlation heatmap for numerical columns.
+
+These charts help explore distributions and relationships; correlation
+does not establish causation.
+
+## 6. Repository Structure
 
 ``` text
 patient-health-records-data-cleaning/
 │
-├── data_cleanser.ipynb
+├── data_ cleanser.ipynb
 ├── patient_health_records_dataset.csv
 └── README.md
 ```
 
-Keep the notebook and CSV dataset in the same project directory, or
-update the CSV path in the notebook to match your local setup.
-
-## Getting Started
+## 7. Setup and Execution
 
 ### Prerequisites
 
-Install Python 3.x and Jupyter Notebook.
+-   Python 3.x
+-   Jupyter Notebook or JupyterLab
 
-### 1. Clone the repository
-
-``` bash
-git clone <your-repository-url>
-cd patient-health-records-data-cleaning
-```
-
-### 2. Install dependencies
+### Install dependencies
 
 ``` bash
 pip install pandas numpy matplotlib seaborn jupyter
 ```
 
-### 3. Place the dataset
+### Clone the repository
 
-Ensure `patient_health_records_dataset.csv` is available in the project
-directory.
-
-### 4. Update the dataset path
-
-In the notebook, replace the machine-specific path:
-
-``` python
-df = pd.read_csv("/Users/dara/Downloads/patient_health_records_dataset.csv")
+``` bash
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+cd patient-health-records-data-cleaning
 ```
 
-with a portable relative path:
+### Run the notebook
+
+Keep the CSV file in the same folder as the notebook. Update the
+notebook's machine-specific CSV path to a relative path:
 
 ``` python
 df = pd.read_csv("patient_health_records_dataset.csv")
 ```
 
-### 5. Launch Jupyter Notebook
+Launch Jupyter:
 
 ``` bash
 jupyter notebook
 ```
 
-Open `data_ cleanser.ipynb` and run the cells from top to bottom.
+Open `data_ cleanser.ipynb` and run the cells in order.
 
-## Key Python Techniques Demonstrated
+## 8. Key Skills Demonstrated
 
-``` python
-# Check missing values
-df.isnull().sum()
+-   Python for data analysis
+-   Data inspection and profiling
+-   Data quality assessment
+-   Missing-value handling
+-   Mean and mode imputation
+-   Statistical outlier detection with IQR
+-   Outlier capping
+-   Feature engineering with `pd.cut()`
+-   Exploratory data analysis
+-   Data visualization with Matplotlib and Seaborn
 
-# Mean imputation
-df['age'] = df['age'].fillna(df['age'].mean())
+## 9. Limitations and Responsible Use
 
-# Mode imputation
-df['gender'] = df['gender'].fillna(df['gender'].mode()[0])
+-   The dataset is synthetic and small; results should not be
+    generalized to real populations.
+-   Mean imputation is sensitive to extreme values. Median or
+    model-based approaches may be more appropriate for some datasets.
+-   IQR thresholds are heuristics and do not prove that a value is
+    erroneous.
+-   Capping changes the original measurements and should be justified
+    and documented.
+-   BMI bands are general screening categories, not a medical diagnosis.
+-   `disease_risk` is a supplied binary field, not a clinically
+    validated prediction outcome. This project does not train or
+    validate a medical prediction model.
 
-# IQR bounds
-q1 = df['bmi'].quantile(0.25)
-q3 = df['bmi'].quantile(0.75)
-iqr = q3 - q1
+## 10. Potential Enhancements
 
-lower = q1 - 1.5 * iqr
-upper = q3 + 1.5 * iqr
-
-# Cap values
-df['bmi'] = df['bmi'].clip(lower, upper)
-
-# Create BMI categories
-df['bmi_category'] = pd.cut(
-    df['bmi'],
-    bins=[0, 18.5, 25, 30, np.inf],
-    labels=['Underweight', 'Normal', 'Overweight', 'Obese']
-)
-```
-
-## Notes & Limitations
-
--   Mean and mode imputation are simple baseline techniques; the most
-    appropriate method depends on the data and analysis objective.
--   IQR flags statistical extremes, not necessarily incorrect
-    measurements. In healthcare-related data, investigate unusual values
-    before capping or removing them.
--   IQR capping changes extreme observations and may affect downstream
-    analysis.
--   BMI categories are general screening groupings and are not a medical
-    diagnosis.
--   The notebook is an educational data-cleaning exercise, not a
-    validated clinical risk model.
--   The notebook currently reads the CSV from a machine-specific
-    absolute path; update it as described above before sharing or
-    running it on another computer.
-
-## Future Improvements
-
--   Add a before-and-after data-quality summary.
--   Compare mean and median imputation.
--   Record the number of outliers before and after capping.
--   Add distribution plots before and after cleaning.
--   Export the cleaned dataset to a separate CSV file.
--   Add a reproducible validation checklist and automated tests.
+-   Compare mean, median, and model-based imputation.
+-   Add before-and-after data-quality and outlier summaries.
+-   Compare feature distributions before and after capping.
+-   Add automated data-validation checks.
+-   Export the cleaned dataset as a separate file.
+-   Add a documented analysis report and reproducibility checklist.
 
 ## Author
 
 **Harshit Dara**\
-Data Analytics \| Python \| Pandas \| NumPy \| Data Visualization
+Aspiring Data Analyst \| Python \| SQL \| Pandas \| NumPy \| Data
+Visualization
 
 ------------------------------------------------------------------------
 
-If you find this project useful, feel free to ⭐ the repository.
+*Built as a hands-on data analytics portfolio project.*
